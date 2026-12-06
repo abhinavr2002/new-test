@@ -1,85 +1,451 @@
+/* ==========================================================================
+   1. DESIGN TOKENS & GLOBAL RESET
+   ========================================================================== */
 :root {
+  /* Typography & Base Colors */
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: #eaeef5;
   background: #0b1020;
   line-height: 1.5;
   font-weight: 400;
+
+  /* Reusable Theme Variables */
+  --bg-deep: #0b1020;
+  --bg-surface: #101833;
+  --bg-elevated: #111a36;
+  --bg-card: rgba(13, 18, 39, 0.85);
+  --border-subtle: #24304f;
+  --border-strong: #273152;
+  --text-primary: #eaeef5;
+  --text-secondary: #b7c2e6;
+  --text-accent: #9db0ff;
+  --accent-primary: #5b7cff;
+  --accent-hover: #6e8bff;
 }
 
-* { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top, #1a2244, #0b1020 60%); }
-button, textarea { font: inherit; }
+/* Reset box-sizing globally so padding/borders don't break grid widths */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #1a2244, var(--bg-deep) 60%);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(91, 124, 255, 0.35);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   2. BUTTONS & FORM CONTROLS
+   ========================================================================== */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
 button {
   border: 0;
-  background: #5b7cff;
+  background: var(--accent-primary);
   color: white;
   padding: 0.8rem 1rem;
   border-radius: 14px;
   cursor: pointer;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
 }
-button.secondary { background: #24304f; }
-button:disabled { opacity: 0.65; cursor: not-allowed; }
+
+button:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(91, 124, 255, 0.3);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+button.secondary {
+  background: var(--border-subtle);
+}
+
+button.secondary:hover:not(:disabled) {
+  background: #2e3d63;
+  box-shadow: none;
+}
+
+/* Subtle ghost button variant for inline table/card actions */
+button.ghost {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  padding: 0.5rem 0.85rem;
+}
+
+button.ghost:hover:not(:disabled) {
+  background: rgba(91, 124, 255, 0.1);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+input,
+select,
 textarea {
   width: 100%;
   border: 1px solid #2e3b63;
   border-radius: 16px;
-  padding: 1rem;
-  background: #101833;
-  color: #eaeef5;
-  min-height: 140px;
+  padding: 0.85rem 1rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.app-shell { max-width: 1440px; margin: 0 auto; padding: 28px; }
-.hero {
-  display: flex; justify-content: space-between; gap: 24px; align-items: end;
-  padding: 28px; border: 1px solid #273152; border-radius: 28px; background: rgba(10,15,31,0.7); box-shadow: 0 18px 50px rgba(0,0,0,0.25);
+textarea {
+  padding: 1rem;
+  min-height: 140px;
+  resize: vertical;
 }
-.eyebrow { margin: 0 0 8px; color: #9db0ff; text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem; }
-h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1.05; }
-.hero-copy { max-width: 760px; color: #b7c2e6; margin-top: 14px; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.tabs { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
-.tab { background: #18203a; border: 1px solid #25325b; }
-.tab.active { background: #5b7cff; }
-.error { margin: 10px 0; background: #482631; padding: 12px 14px; border-radius: 14px; border: 1px solid #aa4e60; }
-.grid { display: grid; gap: 18px; }
-.stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; }
-.two-col { grid-template-columns: 1.25fr 1fr; }
+
+/* Accessible keyboard and active focus ring */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(91, 124, 255, 0.25);
+}
+
+/* ==========================================================================
+   3. PAGE SHELL, HERO HEADER & NAVIGATION TABS
+   ========================================================================== */
+.app-shell {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px;
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: end;
+  padding: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: 28px;
+  background: rgba(10, 15, 31, 0.7);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--text-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.8rem);
+  line-height: 1.05;
+}
+
+.hero-copy {
+  max-width: 760px;
+  color: var(--text-secondary);
+  margin-top: 14px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Navigation pill tabs */
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+
+.tab {
+  background: #18203a;
+  border: 1px solid #25325b;
+}
+
+.tab:hover:not(.active) {
+  background: #202b4d;
+  box-shadow: none;
+}
+
+.tab.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+/* Alert / Error banner */
+.error {
+  margin: 10px 0;
+  background: #482631;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #aa4e60;
+  color: #ffd6de;
+}
+
+/* ==========================================================================
+   4. GRID LAYOUTS & KPI STAT CARDS
+   ========================================================================== */
+.grid {
+  display: grid;
+  gap: 18px;
+}
+
+.stats-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+
+.two-col {
+  grid-template-columns: 1.25fr 1fr;
+}
+
 .card {
-  background: rgba(13, 18, 39, 0.85);
-  border: 1px solid #273152;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
   border-radius: 24px;
   padding: 20px;
-  box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
 }
-.stat-card span { color: #9db0ff; display: block; margin-bottom: 8px; }
-.stat-card strong { font-size: 1.7rem; }
-.section-head { display: flex; justify-content: space-between; gap: 14px; align-items: end; margin-bottom: 16px; }
-.section-head p { color: #aeb9df; margin: 0; }
-.metric-list { display: grid; gap: 12px; }
-.metric { display: flex; justify-content: space-between; gap: 16px; padding: 12px 14px; background: #111a36; border-radius: 14px; border: 1px solid #24304f; }
-.bullets { color: #cdd6f7; }
-.schedule-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-.day-column { padding: 10px; background: #101833; border-radius: 18px; border: 1px solid #25325b; }
-.day-column h3 { margin: 0 0 10px; font-size: 1rem; color: #9db0ff; }
-.shift-card { border-radius: 16px; padding: 12px; margin-bottom: 10px; border: 1px solid transparent; }
-.shift-morning { background: rgba(93,124,255,0.12); border-color: rgba(93,124,255,0.35); }
-.shift-afternoon { background: rgba(255,193,92,0.12); border-color: rgba(255,193,92,0.35); }
-.shift-night { background: rgba(120,79,255,0.12); border-color: rgba(120,79,255,0.35); }
-.shift-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.shift-body { display: grid; gap: 4px; }
-.driver-table { display: grid; gap: 8px; }
-.driver-row { display: grid; grid-template-columns: 1.4fr 1fr 0.8fr 1fr 0.8fr; gap: 10px; padding: 12px; background: #111a36; border: 1px solid #24304f; border-radius: 14px; }
-.driver-row.header { background: transparent; border: 0; color: #9db0ff; padding-bottom: 2px; }
-.bars { display: grid; gap: 12px; }
-.bar-row { display: grid; grid-template-columns: 160px 1fr 90px; gap: 12px; align-items: center; }
-.bar-track { height: 14px; border-radius: 999px; background: #121a35; overflow: hidden; border: 1px solid #24304f; }
-.bar-fill { height: 100%; background: linear-gradient(90deg, #5b7cff, #8c6cff); }
-.json-box { white-space: pre-wrap; background: #081122; padding: 14px; border-radius: 16px; border: 1px solid #24304f; overflow: auto; }
-.spaced { margin-top: 14px; }
-.agent-text { color: #d7def8; }
-@media (max-width: 1100px) {
-  .hero, .two-col, .stats-grid { grid-template-columns: 1fr; flex-direction: column; align-items: start; }
-  .driver-row { grid-template-columns: 1fr 1fr; }
+
+.stat-card span {
+  color: var(--text-accent);
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
 }
+
+.stat-card strong {
+  font-size: 1.7rem;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+.section-head h2,
+.section-head h3 {
+  margin: 0;
+}
+
+.section-head p {
+  color: #aeb9df;
+  margin: 0;
+}
+
+/* Key-value metric rows */
+.metric-list {
+  display: grid;
+  gap: 12px;
+}
+
+.metric {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  background: var(--bg-elevated);
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+}
+
+.bullets {
+  color: #cdd6f7;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   5. SCHEDULE KANBAN BOARD & SHIFT CARDS
+   ========================================================================== */
+.schedule-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.day-column {
+  padding: 10px;
+  background: var(--bg-surface);
+  border-radius: 18px;
+  border: 1px solid #25325b;
+}
+
+.day-column h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  color: var(--text-accent);
+}
+
+.shift-card {
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.shift-card:hover {
+  transform: translateY(-2px);
+}
+
+.shift-card:last-child {
+  margin-bottom: 0;
+}
+
+/* Color-coded shift time windows */
+.shift-morning {
+  background: rgba(93, 124, 255, 0.12);
+  border-color: rgba(93, 124, 255, 0.35);
+}
+
+.shift-afternoon {
+  background: rgba(255, 193, 92, 0.12);
+  border-color: rgba(255, 193, 92, 0.35);
+}
+
+.shift-night {
+  background: rgba(120, 79, 255, 0.12);
+  border-color: rgba(120, 79, 255, 0.35);
+}
+
+.shift-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.shift-body {
+  display: grid;
+  gap: 4px;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   6. DRIVER DATA TABLE & PROGRESS BARS
+   ========================================================================== */
+.driver-table {
+  display: grid;
+  gap: 8px;
+}
+
+.driver-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.8fr 1fr 0.8fr;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.driver-row:not(.header):hover {
+  border-color: #364875;
+  background: #152042;
+}
+
+.driver-row.header {
+  background: transparent;
+  border: 0;
+  color: var(--text-accent);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding-bottom: 2px;
+}
+
+/* Horizontal utilization / workload bars */
+.bars {
+  display: grid;
+  gap: 12px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 160px 1fr 90px;
+  gap: 12px;
+  align-items: center;
+}
+
+.bar-track {
+  height: 14px;
+  border-radius: 999px;
+  background: #121a35;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5b7cff, #8c6cff);
+  transition: width 0.35s ease;
+}
+
+/* ==========================================================================
+   7. STATUS BADGES, AGENT OUTPUT, JSON VIEWER & UTILITIES
+   ========================================================================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(157, 176, 255, 0.14);
+  color: var(--text-accent);
+  border: 1px solid rgba(157, 176, 255, 0.28);
+}
+
+.badge-success {
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.32);
+}
+
+.badge-warning {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 3
