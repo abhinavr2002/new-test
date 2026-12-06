@@ -1,14 +1,15 @@
+/**
+ * Fetch wrapper that defaults to JSON headers and throws on HTTP errors.
+ */
 export async function api(path, options = {}) {
+  // Spread options first so custom headers merge with—rather than overwrite—Content-Type
   const res = await fetch(path, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
     ...options,
+    headers: { 'Content-Type': 'application/json', ...options.headers },
   })
-  if (!res.ok) {
-    const text = await res.text()
-    throw new Error(text || res.statusText)
-  }
+
+  // Surface response body text (or HTTP status fallback) on non-2xx responses
+  if (!res.ok) throw new Error((await res.text()) || res.statusText)
+
   return res.json()
 }
